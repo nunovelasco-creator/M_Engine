@@ -23,6 +23,7 @@
 
 [Full original documentation and instructions](docs/upstream/README.md) · [Original license](docs/upstream/LICENSE.original)
 [Original project manual and full gallery](docs/upstream/PROJECT-README.md)
+[Latest original documentation — not necessarily integrated](docs/upstream/LATEST-ORIGINAL.md)
 
 <!-- M-UPSTREAM-DOCS:END -->
 
