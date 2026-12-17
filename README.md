@@ -1,5 +1,31 @@
 # M_Engine
 
+<!-- M-UPSTREAM-DOCS:BEGIN -->
+## M_Engine — adaptation of the original project
+
+**Upstream:** [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) · [accepted baseline 9a04014fa14f](https://github.com/cauliflowermossgrape/idrive7-apps/commit/9a04014fa14f5d160dc7649cf026c658d76ae140)
+
+**M-specific changes:** Custom name and icon. Transparent margin for native focus; original layout, logic and functions preserved.
+
+**Installing the M edition:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status). Do not install the original edition with the same ID at the same time.
+
+### Original description and screenshots
+
+> Original screenshots and instructions describe the upstream project; they do not establish identical M layouts or physical validation.
+
+- **Engine Config** — Live engine tweaks as tabs, starting with **Exhaust Flap**: Open the flap, Close it, hand control back to the car (OEM) or let it follow the driving mode (**Drive mode**: Sport open, Comfort / Adaptive OEM, Eco Pro closed, on every change), shown on the rear silencer with the flap's butterfly turning in the right tailpipe and the big state word. Open / Close are sent again every 15 s (*Hold*, the DME lets a tester's command go after ~20 s), and Close is handed back to the car above a set engine speed (*Close: hand back above*, 4,000 rpm by default) or without a live engine speed. **Safe by default** — the *Exhaust Flap* setting ships **Disarmed** (simulated, touches nothing); set it to **Armed** only after you have validated the command on your own car. When armed and a matching DME is detected, it drives the electric exhaust flap over the car's own diagnostic link (UDS `2F 60FD` "EL_AGK", Bosch MG1 / DME8 as used by B48 / B58 / S58 on MGU ID7; OPEN 10 %, CLOSE 90 %, OEM hands control back and the DME self-times the override in ~20 s). The command was confirmed on a real car; other DME variants are unverified, so each owner arms it themselves. **Tuned DME (experimental):** pick the tuning software the car runs in Settings (*Tuning software*: Off, BM3, MHD; ships Off, which sends nothing) and its tabs appear: **BM3** — Engine Map 1–4 and Burbles (written to the DME's memory and confirmed by read-back, only after the BM3 CustomROM is identified) and Active Sound (ASD on / off); **MHD** — Engine Map 1–4 and Max Cooling (each press counts when the DME echoes it). Other tuning software can be added (see the app's README). **xDrive (experimental, ships Off):** switches xDrive off until the next ignition cycle through the DSC's own `LMV_FUNKTION` job (issue #28). It only works with the engine off, in P, parking brake on, stationary, and needs two presses. The DSC reports AWD / RWD once the engine runs, and the ignition cycle brings xDrive back. **xDrive live** (read only, on an xDrive car or with the xDrive setting): the front / rear split, each wheel's slip, the front axle against the rear, steering wheel, yaw rate and g.
+
+![Original live_adjustments screenshot](https://raw.githubusercontent.com/cauliflowermossgrape/idrive7-apps/9a04014fa14f5d160dc7649cf026c658d76ae140/docs/screens/live_adjustments.png)
+
+![Original live_adjustments screenshot](https://raw.githubusercontent.com/cauliflowermossgrape/idrive7-apps/9a04014fa14f5d160dc7649cf026c658d76ae140/docs/screens/live_adjustments_closed.png)
+
+![Original live_adjustments screenshot](https://raw.githubusercontent.com/cauliflowermossgrape/idrive7-apps/9a04014fa14f5d160dc7649cf026c658d76ae140/docs/screens/live_adjustments_map.png)
+
+[Full original documentation and instructions](docs/upstream/README.md) · [Original license](docs/upstream/LICENSE.original)
+[Original project manual and full gallery](docs/upstream/PROJECT-README.md)
+
+<!-- M-UPSTREAM-DOCS:END -->
+
 <!-- M-DOCS:BEGIN -->
 ## Current status
 
