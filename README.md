@@ -1,5 +1,26 @@
 # M_Engine
 
+<!-- M-DOCS:BEGIN -->
+## Current status
+
+> Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
+
+- **Latest change on main:** [bb8d2d1c](https://github.com/nunovelasco-creator/M_Engine/commit/bb8d2d1cf8d4ae2dfc022af76e9dc62c386b8815) — 2026-12-17
+- **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_Engine/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Engine/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_Engine/actions)
+- **Recorded upstream baseline:** [9a04014f](https://github.com/cauliflowermossgrape/idrive7-apps/commit/9a04014fa14f5d160dc7649cf026c658d76ae140)
+
+### Recent releases
+
+No versioned releases have been published in this repository yet.
+- [See versions actually available in M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status)
+
+### Recent changes
+
+- [bb8d2d1c](https://github.com/nunovelasco-creator/M_Engine/commit/bb8d2d1cf8d4ae2dfc022af76e9dc62c386b8815) · 2026-12-17 — Initialize M&#95;Engine approved branding and pinned upstream qualification
+- [61ebc12d](https://github.com/nunovelasco-creator/M_Engine/commit/61ebc12dc2f597e57bd6140879a3b1573321fe72) · 2026-12-17 — Initial commit
+
+<!-- M-DOCS:END -->
+
 ![M_Engine](apps/live_adjustments/icon.png)
 
 Independent adaptation of Engine Config for BMW MGU, intended for [M_STORE](https://github.com/nunovelasco-creator/M_STORE).
