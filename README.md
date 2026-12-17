@@ -43,6 +43,7 @@
 
 ### Recent releases
 
+- [v0.9.29](https://github.com/nunovelasco-creator/M_Engine/releases/tag/v0.9.29) — 2026-12-17
 - [v0.9.28](https://github.com/nunovelasco-creator/M_Engine/releases/tag/v0.9.28) — 2026-12-17
 - [Installation catalog](https://github.com/nunovelasco-creator/M_Engine/releases/tag/catalog)
 - [See versions actually available in M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status)
