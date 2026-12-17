@@ -1,0 +1,278 @@
+name: M_Engine - automatic upstream integration and publish
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+      - 'apps/live_adjustments/**'
+      - 'scripts/**'
+  schedule:
+    - cron: '39 6,18 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: m-engine-release
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      ready: ${{ steps.plan.outputs.ready }}
+      version: ${{ steps.plan.outputs.version }}
+      base: ${{ steps.plan.outputs.base }}
+      source: ${{ steps.plan.outputs.source }}
+      upstream_version: ${{ steps.plan.outputs.upstream_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and integrate non-overlapping source changes
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --filter=blob:none https://github.com/cauliflowermossgrape/idrive7-apps.git .upstream
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          s=json.loads(Path('upstream-sync-state.json').read_text())
+          def git(*args):
+              return subprocess.check_output(['git','-C','.upstream',*args],text=True).strip()
+          assert s['upstream']=='cauliflowermossgrape/idrive7-apps'
+          old=s['commit']
+          if os.environ.get('GITHUB_EVENT_NAME') == 'push' or not Path('apps/live_adjustments/app.json').exists():
+              git('checkout','--detach',old)
+          head=git('rev-parse','HEAD')
+          git('merge-base','--is-ancestor',old,head)
+          paths=git('diff','--name-only',old,head).splitlines()
+          relevant=[p for p in paths if p.startswith('apps/live_adjustments/')]
+          if any(p.startswith(('kit/','third_party/','deploy/')) or p in ('package.json','mgu-repo.json') for p in paths):
+              raise SystemExit('Shared infrastructure changed; manual review required')
+          version=s['version']
+          app=Path('apps/live_adjustments/app.json')
+          if not app.exists():
+              import shutil
+              assert head==old, 'Initial import must use the pinned commit'
+              original=Path('.upstream/apps/live_adjustments')
+              assert all(not p.is_symlink() for p in original.rglob('*'))
+              for p in original.iterdir():
+                  if p.name=='icon.png':
+                      continue
+                  target=app.parent/p.name
+                  assert not target.exists(), 'Bootstrap collision: '+str(target)
+                  if p.is_dir():
+                      shutil.copytree(p,target)
+                  else:
+                      shutil.copyfile(p,target)
+              m=json.loads(app.read_text())
+              assert m['id']=='live_adjustments' and m['version']==s['upstreamVersion']
+              m['title']='M_Engine'
+              m['version']=version
+              m['screens'][0]['title']='M_Engine'
+              for locale in m.get('texts',{}).values():
+                  if 'title' in locale:
+                      locale['title']='M_Engine'
+              app.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+              subprocess.run(['git','add','apps/live_adjustments'],check=True)
+          local=json.loads(app.read_text())
+          upstream=json.loads(Path('.upstream/apps/live_adjustments/app.json').read_text())
+          previous=json.loads(git('show',old+':apps/live_adjustments/app.json'))
+          assert local['id']==upstream['id']=='live_adjustments' and local['title']=='M_Engine'
+          assert local['version']==version
+          for key in ('requires','mguHmi','mguAppStartType','autostart','id'):
+              assert upstream.get(key)==previous.get(key), 'Compatibility change: '+key
+          def semver(v):
+              assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
+              return tuple(map(int,v.split('.')))
+          if relevant:
+              a,b,c=max(semver(version),semver(upstream['version']))
+              version=f'{a}.{b}.{c+1}'
+              # Never replace a locally edited file. New files cannot overwrite local additions.
+              for p in relevant:
+                  if p==str(app):
+                      continue
+                  prior=subprocess.run(['git','-C','.upstream','show',old+':'+p],capture_output=True)
+                  dest=Path(p)
+                  assert not dest.is_symlink() and (not dest.exists() or dest.is_file()), 'Unexpected local path '+p
+                  if prior.returncode==0:
+                      assert dest.is_file() and dest.read_bytes()==prior.stdout, 'Local customization overlaps upstream: '+p
+                  else:
+                      assert not dest.exists(), 'Upstream addition collides with local file: '+p
+              patch=subprocess.check_output(['git','-C','.upstream','diff','--binary',old,head,'--','apps/live_adjustments',':(exclude)apps/live_adjustments/app.json'])
+              if patch.strip():
+                  subprocess.run(['git','apply','--index','-'],input=patch,check=True)
+              # Three-way merge the manifest at key level; never silently overwrite customized keys.
+              missing=object()
+              for key in set(previous)|set(upstream):
+                  if key=='version':
+                      continue
+                  b=previous.get(key,missing); u=upstream.get(key,missing); l=local.get(key,missing)
+                  if u==b:
+                      continue
+                  if l!=b and l!=u:
+                      raise SystemExit('Manifest conflict: '+key)
+                  if u is missing:
+                      local.pop(key,None)
+                  else:
+                      local[key]=u
+              local['version']=version
+              assert local['title']=='M_Engine'
+              assert local['screens'][0]['title']=='M_Engine'
+              assert all(t.get('title','M_Engine')=='M_Engine' for t in local.get('texts',{}).values())
+              app.write_text(json.dumps(local,ensure_ascii=False,indent=2)+'\n')
+              subprocess.run(['git','add','apps/live_adjustments'],check=True)
+          else:
+              existing=subprocess.run(['gh','release','view','v'+version,'--repo',os.environ['GITHUB_REPOSITORY']],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode
+              if existing==0:
+                  catalog=subprocess.run(['gh','release','download','catalog','--pattern','catalog.json','--output','-','--repo',os.environ['GITHUB_REPOSITORY']],capture_output=True,text=True)
+                  if catalog.returncode==0 and any(e.get('id')=='live_adjustments' and e.get('version')==version for e in json.loads(catalog.stdout).get('components',[])):
+                      print('No relevant upstream update; catalog already published.')
+                      raise SystemExit(0)
+              head=old
+              git('checkout','--detach',head)
+              upstream=json.loads(Path('.upstream/apps/live_adjustments/app.json').read_text())
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,v in {'ready':'true','version':version,'base':os.environ['GITHUB_SHA'],'source':head,'upstream_version':upstream['version']}.items():
+                  print(f'{k}={v}',file=f)
+          PY
+      - name: Run original regression tests and branding checks
+        if: steps.plan.outputs.ready == 'true'
+        run: |
+          python3 scripts/check_branding.py
+          for f in apps/live_adjustments/*.js; do node --check "$f"; done
+          python scripts/prepare_build.py .upstream
+          cd .upstream
+          for test in kit/tools/test_live_adjustments*.js kit/tools/test_bm3_protocol.js kit/tools/test_xdrive_live.js kit/tools/test_car_gear.js kit/tools/test_diag_replies.js kit/tools/test_panic.js; do node "$test"; done
+          python kit/tools/build.py --store-no-sdk live_adjustments
+      - name: Validate release package and capture candidate source delta
+        if: steps.plan.outputs.ready == 'true'
+        run: |
+          python scripts/package.py .upstream
+          git diff --cached --binary -- apps/live_adjustments > release/candidate.patch
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.ready == 'true'
+        with:
+          name: qualified-live_adjustments
+          path: release/
+          if-no-files-found: error
+          retention-days: 7
+  publish:
+    needs: qualify
+    if: needs.qualify.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.qualify.outputs.version }}
+      SOURCE_SHA: ${{ needs.qualify.outputs.source }}
+      BASE_SHA: ${{ needs.qualify.outputs.base }}
+      UPSTREAM_VERSION: ${{ needs.qualify.outputs.upstream_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-live_adjustments
+          path: release
+      - name: Verify candidate and publish immutable version
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$BASE_SHA"
+          # Allow concurrent documentation-only commits, never concurrent source/config changes.
+          git merge-base --is-ancestor "$BASE_SHA" origin/main
+          if [ "$(git rev-parse origin/main)" != "$BASE_SHA" ]; then
+            git diff --quiet "$BASE_SHA" origin/main -- . ':!README.md' ':!docs/upstream/**'
+            git checkout --detach origin/main
+          fi
+          if [ -s release/candidate.patch ]; then
+            git apply --index release/candidate.patch
+          fi
+          python3 - <<'PY'
+          import hashlib,json,os,re,subprocess,tarfile
+          from pathlib import Path
+          v=os.environ['VERSION']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
+          for k in ('SOURCE_SHA','BASE_SHA'):
+              assert re.fullmatch(r'[0-9a-f]{40}',os.environ[k])
+          paths=subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines()
+          assert all(p.startswith('apps/live_adjustments/') for p in paths)
+          assert not any(p.endswith(('/icon.png',)) for p in paths), 'Protected customization modified'
+          p=Path('release')/f'live_adjustments@{v}.tgz'
+          icon=Path('release/live_adjustments.png')
+          c=json.loads(Path('release/catalog.json').read_text())
+          assert len(c['components'])==1
+          e=c['components'][0]
+          assert e['id']=='live_adjustments' and e['title']=='M_Engine' and e['version']==v
+          sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+          assert e['artifact']['name']==p.name and e['artifact']['sha256']==sha(p) and e['artifact']['size']==p.stat().st_size
+          assert e['iconSha256']==sha(icon)==sha(Path('apps/live_adjustments/icon.png'))
+          prefix=f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/v{v}/"
+          assert e['artifact']['url']==prefix+f'live_adjustments%40{v}.tgz' and e['icon']==prefix+'live_adjustments.png'
+          with tarfile.open(p) as t:
+              assert not any('oap-sdk' in n for n in t.getnames())
+              for src in Path('apps/live_adjustments').glob('*.js'):
+                  target='app.js' if src.name=='main.js' else src.name
+                  actual=t.extractfile('package/javascript/'+target).read()
+                  expected=src.read_bytes()
+                  if target=='app.js' and actual!=expected:
+                      assert actual.endswith(expected)
+                      prefix=actual[:-len(expected)].decode('utf-8')
+                      assert prefix.endswith('\n') and '\r' not in prefix and '\u2028' not in prefix and '\u2029' not in prefix
+                      assert all(line.startswith('// ') for line in prefix.split('\n')[:-1])
+                  else:
+                      assert actual==expected, target
+              runtime=json.load(t.extractfile('package/javascript/kit/app-spec.json'))
+              assert runtime['title']=='M_Engine'
+              assert e['requires']==json.loads(Path('apps/live_adjustments/app.json').read_text())['requires']
+              assert e['mguHmi']==['ID7']
+              manifest=json.load(t.extractfile('package/package.json'))
+              assert manifest['name']=='live_adjustments' and manifest['version']==v
+          PY
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          p=Path('upstream-sync-state.json')
+          s=json.loads(p.read_text())
+          s.update(commit=os.environ['SOURCE_SHA'],version=os.environ['VERSION'],upstreamVersion=os.environ['UPSTREAM_VERSION'])
+          p.write_text(json.dumps(s,indent=2)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add upstream-sync-state.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Qualify upstream $SOURCE_SHA as M_Engine $VERSION"
+            git push origin HEAD:main
+          fi
+          PUBLISH_SHA="$(git rev-parse HEAD)"
+          tag="v$VERSION"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "release/live_adjustments@$VERSION.tgz" release/live_adjustments.png --target "$PUBLISH_SHA" --title "M_Engine $VERSION" --notes "Automated upstream candidate $SOURCE_SHA; original regression and branding tests passed. Physical MGU validation pending. Test parked." --latest=false
+          fi
+          python3 - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          e=json.loads(Path('release/catalog.json').read_text())['components'][0]
+          assets=json.loads(subprocess.check_output(['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/releases/tags/v'+os.environ['VERSION']]))['assets']
+          by_name={a['name']:a for a in assets}
+          assert by_name[e['artifact']['name']]['digest']=='sha256:'+e['artifact']['sha256']
+          assert by_name['live_adjustments.png']['digest']=='sha256:'+e['iconSha256']
+          PY
+          if gh release view catalog >/dev/null 2>&1; then
+            gh release upload catalog release/catalog.json --clobber
+          else
+            gh release create catalog release/catalog.json --target "$PUBLISH_SHA" --title "M_Engine catalog" --latest=false
+          fi
