@@ -32,7 +32,7 @@
 
 > Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Latest change on main:** [0ac6d06a](https://github.com/nunovelasco-creator/M_Engine/commit/0ac6d06aec3bcc6da25333828468b26dc963cd85) — 2026-12-17
+- **Latest change on main:** [0ee15974](https://github.com/nunovelasco-creator/M_Engine/commit/0ee1597492b8201b7892d04dfd5f2110443d057b) — 2026-12-17
 - **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_Engine/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Engine/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_Engine/actions)
 - **Recorded upstream baseline:** [9a04014f](https://github.com/cauliflowermossgrape/idrive7-apps/commit/9a04014fa14f5d160dc7649cf026c658d76ae140)
 
@@ -44,6 +44,7 @@
 
 ### Recent releases
 
+- [v0.9.30](https://github.com/nunovelasco-creator/M_Engine/releases/tag/v0.9.30) — 2026-12-17
 - [v0.9.29](https://github.com/nunovelasco-creator/M_Engine/releases/tag/v0.9.29) — 2026-12-17
 - [v0.9.28](https://github.com/nunovelasco-creator/M_Engine/releases/tag/v0.9.28) — 2026-12-17
 - [Installation catalog](https://github.com/nunovelasco-creator/M_Engine/releases/tag/catalog)
@@ -51,6 +52,7 @@
 
 ### Recent changes
 
+- [0ee15974](https://github.com/nunovelasco-creator/M_Engine/commit/0ee1597492b8201b7892d04dfd5f2110443d057b) · 2026-12-17 — docs: mirror original application documentation
 - [0ac6d06a](https://github.com/nunovelasco-creator/M_Engine/commit/0ac6d06aec3bcc6da25333828468b26dc963cd85) · 2026-12-17 — Qualify approved HD icon as new immutable 0.9.30 package
 - [3d85115d](https://github.com/nunovelasco-creator/M_Engine/commit/3d85115dfab5eac99dd79ecf4e33091c9ea62a6a) · 2026-12-17 — Integrate approved M&#95;STORE HD 352px launcher icon
 - [46b9b68a](https://github.com/nunovelasco-creator/M_Engine/commit/46b9b68a9e9d554a4bd8318103ba0607cc6056b4) · 2026-12-17 — Apply approved premium launcher icon &#40;0.9.29&#41;
