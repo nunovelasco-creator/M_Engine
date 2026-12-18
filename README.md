@@ -1,5 +1,26 @@
 # M_Engine
 
+<!-- M-PROJECT-UPDATE:BEGIN -->
+<img src="apps/live_adjustments/icon.png" alt="M_Engine launcher icon" width="144" />
+
+## Latest project update — 2026-12-18
+
+The approved HD icon was qualified in source 0.9.30; central 0.9.31 uses native-size artwork. Original engine functions and controller protections remain unchanged. New upstream changes are not promoted before review.
+
+[Approved HD icon master](https://github.com/nunovelasco-creator/M_STORE/blob/main/branding/hd-352/M_Engine.png) · [Source history](https://github.com/nunovelasco-creator/M_Engine/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Engine/releases)
+<!-- M-PROJECT-UPDATE:END -->
+
+
+<!-- M-DISTRIBUTION:BEGIN -->
+## M_STORE distribution
+
+**Status checked on 2026-12-18:** **M_Engine 0.9.31** is present in the central catalog (installation ID `live_adjustments`). Available — physical validation pending. The central package version may differ from the source release; catalog inclusion does not itself establish physical validation.
+
+[Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
+
+The live catalog takes precedence over this dated snapshot.
+<!-- M-DISTRIBUTION:END -->
+
 <!-- M-UPSTREAM-DOCS:BEGIN -->
 ## M_Engine — adaptation of the original project
 
@@ -63,11 +84,9 @@
 
 <!-- M-DOCS:END -->
 
-![M_Engine](apps/live_adjustments/icon.png)
-
 Independent adaptation of Engine Config for BMW MGU, intended for [M_STORE](https://github.com/nunovelasco-creator/M_STORE).
 
-**Status:** Initial candidate 0.9.28; import, build and qualification pending. No installable release is claimed. Physical compatibility remains unverified.
+**Historical baseline:** Initial candidate 0.9.28 preceded the qualified releases. See the current distribution snapshot above. Physical compatibility remains unverified.
 
 - Original project: [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps/tree/9a04014fa14f5d160dc7649cf026c658d76ae140/apps/live_adjustments), candidate upstream version 0.9.27.
 - Technical ID: `live_adjustments`. Do not install alongside the original edition.
