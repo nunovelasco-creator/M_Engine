@@ -53,7 +53,7 @@ The live catalog takes precedence over this dated snapshot.
 
 > Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Latest change on main:** [23294df2](https://github.com/nunovelasco-creator/M_Engine/commit/23294df244ab933d47fd85e4d3bc1493939cb327) — 2026-12-18
+- **Latest change on main:** [f89d1c4d](https://github.com/nunovelasco-creator/M_Engine/commit/f89d1c4dcbff1ebfd9e2580d466c16b490815d51) — 2026-12-19
 - **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_Engine/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Engine/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_Engine/actions)
 - **Recorded upstream baseline:** [9a04014f](https://github.com/cauliflowermossgrape/idrive7-apps/commit/9a04014fa14f5d160dc7649cf026c658d76ae140)
 
@@ -73,6 +73,7 @@ The live catalog takes precedence over this dated snapshot.
 
 ### Recent changes
 
+- [f89d1c4d](https://github.com/nunovelasco-creator/M_Engine/commit/f89d1c4dcbff1ebfd9e2580d466c16b490815d51) · 2026-12-19 — docs: mirror original application documentation
 - [23294df2](https://github.com/nunovelasco-creator/M_Engine/commit/23294df244ab933d47fd85e4d3bc1493939cb327) · 2026-12-18 — docs: refresh project status and show approved app artwork
 - [9ae7425d](https://github.com/nunovelasco-creator/M_Engine/commit/9ae7425d4e54437ce6b9cf12580f89673b7074a9) · 2026-12-18 — docs: mirror original application documentation
 - [0ee15974](https://github.com/nunovelasco-creator/M_Engine/commit/0ee1597492b8201b7892d04dfd5f2110443d057b) · 2026-12-17 — docs: mirror original application documentation
@@ -80,7 +81,6 @@ The live catalog takes precedence over this dated snapshot.
 - [3d85115d](https://github.com/nunovelasco-creator/M_Engine/commit/3d85115dfab5eac99dd79ecf4e33091c9ea62a6a) · 2026-12-17 — Integrate approved M&#95;STORE HD 352px launcher icon
 - [46b9b68a](https://github.com/nunovelasco-creator/M_Engine/commit/46b9b68a9e9d554a4bd8318103ba0607cc6056b4) · 2026-12-17 — Apply approved premium launcher icon &#40;0.9.29&#41;
 - [3201793a](https://github.com/nunovelasco-creator/M_Engine/commit/3201793a4e1abb10e5477e5b41d1d26106d51f5d) · 2026-12-17 — Qualify upstream 9a04014fa14f5d160dc7649cf026c658d76ae140 as M&#95;Engine 0.9.28
-- [0940e0db](https://github.com/nunovelasco-creator/M_Engine/commit/0940e0dbef87c0a5f6a144bcf8d00c0ddb388d53) · 2026-12-17 — docs: mirror original application documentation
 
 <!-- M-DOCS:END -->
 
